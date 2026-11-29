@@ -671,7 +671,7 @@
           <p class="seo-head">${badge(c.status, SEO_STATUS[c.status])} <strong>${esc(c.label)}</strong></p>
           <p class="seo-result">${esc(c.result)}</p>
           ${c.fix ? `<p class="seo-fix"><strong>Korjausehdotus:</strong> ${esc(c.fix)}</p>` : ''}
-          ${more(esc(c.found), esc(c.why), c.ref ? esc(c.ref) : '')}
+          ${more(esc(c.found), esc(c.why))}
         </li>`).join('')}</ul>`;
     };
     panel.innerHTML = `
@@ -712,7 +712,6 @@
           <li><strong>”Pidempi sisältö sijoittuu paremmin.”</strong> Parempi, ei pidempi. Myös hakusana verkkotunnuksessa ja meta keywords -tagi ovat myyttejä.</li>
           <li><strong>”GEO on vain SEO uudella nimellä.”</strong> Pohja on yhteinen, mutta mittaus ja mainintojen rakentaminen ovat uutta.</li>
         </ul>
-        <p class="ref">Perustuu: RJ Digitalin hakukoneoptimointi- ja tekoälynäkyvyysoppaat (11/2026). Oppaiden tutkimusluvut ovat pienestä otoksesta ja suuntaa-antavia.</p>
       </details>`;
   }
 })();
