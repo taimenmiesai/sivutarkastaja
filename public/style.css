@@ -151,6 +151,7 @@ td code { font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
 .empty { color: var(--muted); }
 .card .badge { border-radius: 6px; }
 
+.wake-note { margin: 12px 0 0; padding: 10px 14px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--surface); font-size: .95rem; max-width: 70ch; }
 .hint { color: var(--muted); margin: 12px 0 0; font-size: .95rem; }
 .nowrap { white-space: nowrap; font-family: ui-monospace, monospace; font-size: .9em; }
 .chip {
@@ -219,7 +220,7 @@ tr.is-active td { background: var(--bad-bg); }
 
 @media print {
   body { background: #fff; color: #000; font-size: 12pt; }
-  .site-header .lead, .check-form, .status, .tabs, .toolbar, .skip, .filter-bar, .site-footer { display: none !important; }
+  .site-header .lead, .wake-note, .check-form, .status, .tabs, .toolbar, .skip, .filter-bar, .site-footer { display: none !important; }
   .panel[hidden] { display: block !important; }
   .panel { padding: 0 0 16px; break-before: page; }
   .shot, .overlay-shot { max-height: none; overflow: visible; }
