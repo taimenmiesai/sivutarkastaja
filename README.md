@@ -5,6 +5,10 @@ Verkkosivusto, joka arvioi toisen verkkosivun saavutettavuutta. Käyttäjä syö
 - **Kontrastit.** Jokaisen näkyvän tekstin väri ja todellinen taustaväri (myös läpikuultavat värit ja sisäkkäiset taustat) tarkistetaan WCAG 2.2 -rajoja vasten: AA 4,5:1 (suuri teksti 3:1) ja AAA 7:1 (suuri teksti 4,5:1). Tulokset ryhmitellään väripareittain.
 - **Värisokeus.** Kuvakaappaus sivusta neljällä simulaatiolla: puna-, viher- ja sinisokeus sekä täysi värisokeus (Machado ym. 2009). Lisäksi listataan väriparit, jotka läpäisevät vaatimuksen tavallisella näöllä mutta eivät värisokealle, sekä tekstin sisäiset linkit, jotka erottuvat vain värin avulla (WCAG 1.4.1).
 - **Selkolukuisuus.** LIX-luku, lauseiden ja sanojen keskipituus, pisimmät lauseet ja hyvin pitkät sanat sekä parannusehdotukset. Kieli (suomi tai englanti) tunnistetaan sivun `lang`-määreestä tai tekstistä. Englanninkieliselle tekstille lasketaan myös Flesch Reading Ease.
+- **SEO ja GEO.** Hakukone- ja tekoälynäkyvyyden (GEO, AEO, LLMO) perustarkastus omana pistemääränään, joka ei vaikuta saavutettavuuden kokonaisarvosanaan.
+  - *SEO:* title (50–60 merkkiä), metakuvaus (150–160), H1 ja otsikkotasot, kuvien alt-tekstit, noindex (myös `X-Robots-Tag`), canonical, HTTPS, viewport, `lang`, sisäiset linkit ja epämääräiset linkkitekstit, tekstin määrä, robots.txt (Googlebot, Bingbot) ja sitemap.
+  - *GEO:* löytyykö teksti palvelimen HTML:stä ilman JavaScriptiä (tekoälyt eivät aja JS:ää), sallitaanko tekoälyjen hakurobotit (OAI-SearchBot, ChatGPT-User, PerplexityBot, Perplexity-User, Claude-SearchBot, Claude-User; koulutusrobotit raportoidaan erikseen), yhteystiedot tekstinä, kysymysmuotoiset väliotsikot, kirjoittaja ja päiväys, schema.org-merkinnät ja Open Graph.
+  - Rajat ja perustelut pohjautuvat RJ Digitalin hakukoneoptimointi- ja tekoälynäkyvyysoppaisiin (11/2026) koottuihin muistiinpanoihin. Raportti kertoo myös, mitä automaattinen tarkastus ei näe (maininnat muualla, mainintaosuus, palomuurit) ja listaa yleisiä myyttejä.
 
 ## Tarkastusarkisto
 

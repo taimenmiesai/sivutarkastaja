@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sivutarkastaja</title>
-  <meta name="description" content="Tarkasta verkkosivun kontrastit, toimivuus värisokeille ja tekstin selkolukuisuus.">
+  <meta name="description" content="Tarkasta verkkosivun kontrastit, toimivuus värisokeille, tekstin selkolukuisuus sekä näkyvyys hakukoneissa ja tekoälyissä (SEO ja GEO).">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -36,7 +36,7 @@
           <button type="button" id="logout" class="nav-button" hidden>Kirjaudu ulos</button>
         </nav>
       </div>
-      <p class="lead">Tarkasta, ovatko verkkosivun värit riittävän kontrastisia, miltä sivu näyttää värisokealle ja kuinka helppoa sen tekstiä on lukea.</p>
+      <p class="lead">Tarkasta, ovatko verkkosivun värit riittävän kontrastisia, miltä sivu näyttää värisokealle ja kuinka helppoa sen tekstiä on lukea. Lisäksi näet, löytyykö sivu hakukoneista ja tekoälyjen vastauksista (SEO ja GEO).</p>
       <p class="wake-note"><strong>Huom.</strong> Palvelu nukahtaa, kun sitä ei ole käytetty vähään aikaan. Herääminen kestää noin minuutin, ja sen aikana näytöllä näkyy musta ruutu, jossa on valkoista tekstiä. Sivu ei ole rikki, vaan aukeaa itsestään, kun palvelu on käynnissä. Myös ensimmäinen tarkastus tai arkiston haku voi heräämisen jälkeen kestää tavallista pidempään.</p>
     </div>
   </header>
@@ -112,11 +112,13 @@
         <button role="tab" id="tab-contrast" aria-controls="panel-contrast" aria-selected="true">Kontrastit</button>
         <button role="tab" id="tab-colorblind" aria-controls="panel-colorblind" aria-selected="false" tabindex="-1">Värisokeus</button>
         <button role="tab" id="tab-readability" aria-controls="panel-readability" aria-selected="false" tabindex="-1">Selkolukuisuus</button>
+        <button role="tab" id="tab-seo" aria-controls="panel-seo" aria-selected="false" tabindex="-1">SEO ja GEO</button>
       </nav>
 
       <section role="tabpanel" id="panel-contrast" aria-labelledby="tab-contrast" class="panel"></section>
       <section role="tabpanel" id="panel-colorblind" aria-labelledby="tab-colorblind" class="panel" hidden></section>
       <section role="tabpanel" id="panel-readability" aria-labelledby="tab-readability" class="panel" hidden></section>
+      <section role="tabpanel" id="panel-seo" aria-labelledby="tab-seo" class="panel" hidden></section>
 
       <section id="site-history" class="site-history" aria-labelledby="history-title" hidden></section>
     </div>
