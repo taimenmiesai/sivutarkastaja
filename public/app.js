@@ -321,11 +321,10 @@
   });
 
   // Lisätietoa-osio: mitä havaittiin, miksi se kannattaa korjata ja mihin ohjeeseen se perustuu.
-  function more(found, why, ref) {
+  function more(found, why) {
     return `<details class="more"><summary>Lisätietoa ja perustelut</summary>
       <p><strong>Mitä havaittiin:</strong> ${found}</p>
       <p><strong>Miksi tämä kannattaa korjata:</strong> ${why}</p>
-      ${ref ? `<p class="ref">Perustuu: ${ref}</p>` : ''}
     </details>`;
   }
 
@@ -524,7 +523,7 @@
       + (p.bgImage ? ' Tekstin takana on taustakuva tai liukuväri, joten todellinen kontrasti voi olla erilainen. Tarkista kohta myös silmämääräisesti.' : '')
       + (p.suggestion ? ` Jos tekstiväriksi vaihdetaan ${esc(p.suggestion)}, kontrasti nousee tasolle ${fmt(p.suggestionRatio)}:1.` : ' Pelkkä tekstivärin vaihtaminen ei riitä, vaan myös taustaväriä on muutettava.');
     const why = 'Kun tekstin ja taustan välillä on liian vähän eroa, heikkonäköisten, ikääntyneiden ja värisokeiden on vaikea tai mahdoton lukea tekstiä. Sama koskee kaikkia, jotka lukevat sivua puhelimella kirkkaassa auringonvalossa tai heikkolaatuisella näytöllä. Riittävä kontrasti on yksi helpoimmista ja halvimmista saavutettavuuskorjauksista. ' + LAW;
-    return more(found, why, 'WCAG 2.2, kohta 1.4.3 Kontrasti (minimi), taso AA');
+    return more(found, why);
   }
 
   // Kuvakaappaus, johon AA-tason alittavat tekstit on merkitty numeroin.
@@ -599,8 +598,7 @@
           <td><code>${esc(l.selector)}</code></td>
         </tr><tr class="detail-row"><td colspan="3">${more(
           `Linkki ”${esc(l.text)}” on tekstin keskellä ilman alleviivausta, ja sen väri ${esc(l.linkColor)} eroaa ympäröivän tekstin väristä ${esc(l.textColor)} vain ${fmt(l.ratio)}:1. Ero on alle vaadittavan 3:1, eikä linkkiä erota muulla tavalla, kuten lihavoinnilla.`,
-          'Jos linkin tunnistaa vain väristä, värisokea, heikkonäköinen tai harmaasävynäyttöä käyttävä ei huomaa linkkiä lainkaan ja jää paitsi sen takana olevasta tiedosta. Helpoin korjaus on näyttää linkkien alleviivaus tekstin sisällä. ' + LAW,
-          'WCAG 2.2, kohta 1.4.1 Värien käyttö, taso A (tekniikka G183)'
+          'Jos linkin tunnistaa vain väristä, värisokea, heikkonäköinen tai harmaasävynäyttöä käyttävä ei huomaa linkkiä lainkaan ja jää paitsi sen takana olevasta tiedosta. Helpoin korjaus on näyttää linkkien alleviivaus tekstin sisällä. ' + LAW
         )}</td></tr>`).join('')}</tbody></table></div>`;
 
     panel.innerHTML = `
@@ -621,7 +619,7 @@
   function colorBlindMore(key, label, a) {
     const found = `Värit ${esc(a.fg)} ja ${esc(a.bg)} erottuvat tavallisella näöllä riittävästi (${fmt(a.ratio)}:1). Kun värinäköä simuloidaan tyypillä ${esc(label.toLowerCase())}, värit näyttävät sävyiltä ${esc(a.simFg)} ja ${esc(a.simBg)}, ja kontrasti putoaa tasolle ${fmt(a.simRatio)}:1. Vaatimus on ${fmt(a.required, 1)}:1.`;
     const why = `${CB_WHO[key] || ''} Näille lukijoille teksti sulautuu taustaan, vaikka se näyttää muille selvältä. Korjaa valitsemalla värit, joiden ero perustuu vaaleuteen eikä pelkkään sävyyn, esimerkiksi tumma teksti vaalealla taustalla.`;
-    return more(found, why, 'WCAG 2.2, kohdat 1.4.1 Värien käyttö ja 1.4.3 Kontrasti (minimi)');
+    return more(found, why);
   }
 
   // --- Selkolukuisuus ---
@@ -650,7 +648,7 @@
         LIX-luku lasketaan lauseiden keskipituudesta ja pitkien sanojen osuudesta. Alle 40 on helppoa, yli 50 vaikeaa luettavaa.</p>
       ${rd.note ? `<p class="meta">${esc(rd.note)}</p>` : ''}
       <div class="metrics">${metrics.join('')}</div>
-      ${rd.advice.length ? `<h3>Parannusehdotukset</h3><ul class="advice">${rd.advice.map((a) => `<li>${esc(a.text)}${more(esc(a.found), esc(a.why), a.ref ? esc(a.ref) : '')}</li>`).join('')}</ul>` : '<h3>Parannusehdotukset</h3><p>Teksti on selkeää. Ei erityisiä huomioita.</p>'}
+      ${rd.advice.length ? `<h3>Parannusehdotukset</h3><ul class="advice">${rd.advice.map((a) => `<li>${esc(a.text)}${more(esc(a.found), esc(a.why))}</li>`).join('')}</ul>` : '<h3>Parannusehdotukset</h3><p>Teksti on selkeää. Ei erityisiä huomioita.</p>'}
       ${rd.longestSentences.length ? `<h3>Pisimmät lauseet</h3><ol class="sentences">${rd.longestSentences.map((s) => `<li><strong>${s.words} sanaa:</strong> ${esc(s.text)}</li>`).join('')}</ol>` : ''}
       ${rd.veryLongWords.length ? `<h3>Hyvin pitkät sanat (vähintään ${rd.veryLongWordLimit} merkkiä)</h3><ul class="words">${rd.veryLongWords.map((w) => `<li>${esc(w.word)}${w.count > 1 ? ` (${w.count})` : ''}</li>`).join('')}</ul>` : ''}`;
   }
