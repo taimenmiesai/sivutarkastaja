@@ -367,7 +367,7 @@
     if (r.seo) {
       const lvl = r.seo.score >= 75 ? 'ok' : r.seo.score >= 50 ? 'warn' : 'bad';
       const todo = r.seo.counts.bad + r.seo.counts.warn;
-      cards.push(card('SEO ja GEO', `${r.seo.score} / 100`,
+      cards.push(card('SEO, GEO ja AEO', `${r.seo.score} / 100`,
         badge(lvl, todo === 0 ? 'Perusasiat kunnossa' : `${todo} kohdetta parannettavana`)));
     }
     document.getElementById('summary-cards').innerHTML = cards.join('');
@@ -420,9 +420,9 @@
         <li><span>Värisokealle heikkeneviä väripareja</span>${change(cmp.colorBlindPairs, 'down')}</li>
         <li><span>Vain värillä erottuvia linkkejä</span>${change(cmp.linkIssues, 'down')}</li>
         <li><span>LIX-luku</span>${change(cmp.lix, 'down', 1)}</li>
-        ${cmp.seoScore != null ? `<li><span>SEO ja GEO</span>${change(cmp.seoScore, 'up')}</li>` : ''}
+        ${cmp.seoScore != null ? `<li><span>SEO, GEO ja AEO</span>${change(cmp.seoScore, 'up')}</li>` : ''}
       </ul>
-      ${cmp.seoChanges && cmp.seoChanges.length ? `<h4>Muutokset SEO- ja GEO-tarkistuksissa (${cmp.seoChanges.length})</h4><ul class="pair-list">${cmp.seoChanges.map((c) => `<li>${badge(c.better ? 'ok' : 'bad', c.better ? 'parani' : 'heikkeni')} ${esc(c.label)}: ${esc(SEO_STATUS[c.from])} → ${esc(SEO_STATUS[c.to])}</li>`).join('')}</ul>` : ''}
+      ${cmp.seoChanges && cmp.seoChanges.length ? `<h4>Muutokset SEO-, GEO- ja AEO-tarkistuksissa (${cmp.seoChanges.length})</h4><ul class="pair-list">${cmp.seoChanges.map((c) => `<li>${badge(c.better ? 'ok' : 'bad', c.better ? 'parani' : 'heikkeni')} ${esc(c.label)}: ${esc(SEO_STATUS[c.from])} → ${esc(SEO_STATUS[c.to])}</li>`).join('')}</ul>` : ''}
       ${cmp.fixedPairs.length ? `<h4>Korjatut väriparit (${cmp.fixedPairs.length})</h4><ul class="pair-list">${pairList(cmp.fixedPairs)}</ul>` : ''}
       ${cmp.newPairs.length ? `<h4>Uudet kontrastiongelmat (${cmp.newPairs.length})</h4><ul class="pair-list">${pairList(cmp.newPairs)}</ul>` : ''}
     </section>`;
@@ -440,7 +440,7 @@
     el.innerHTML = `<h2 id="history-title">Tämän sivun tarkastushistoria</h2>
       <p>Sivu on tarkastettu ${list.length} kertaa. Uusin ensin.</p>
       <div class="table-wrap"><table>
-        <thead><tr><th scope="col">Tarkastettu</th><th scope="col">Arvosana</th><th scope="col">Heikkoja kontrasteja</th><th scope="col">LIX</th><th scope="col">SEO ja GEO</th></tr></thead>
+        <thead><tr><th scope="col">Tarkastettu</th><th scope="col">Arvosana</th><th scope="col">Heikkoja kontrasteja</th><th scope="col">LIX</th><th scope="col">SEO, GEO, AEO</th></tr></thead>
         <tbody>${list.map((h) => `<tr${h.id === r.id ? ' class="is-current"' : ''}>
           <td>${h.id === r.id ? `<strong>${esc(new Date(h.checkedAt).toLocaleString('fi-FI'))}</strong> <span class="meta">(tämä raportti)</span>` : `<a href="?id=${encodeURIComponent(h.id)}" class="open-check" data-id="${esc(h.id)}">${esc(new Date(h.checkedAt).toLocaleString('fi-FI'))}</a>`}</td>
           <td>${scoreBadge(h.summary.score)}</td>
@@ -659,7 +659,7 @@
   function renderSeo(seo) {
     const panel = document.getElementById('panel-seo');
     if (!seo) {
-      panel.innerHTML = '<h2>Hakukone- ja tekoälynäkyvyys</h2><p class="empty">Tässä raportissa ei ole SEO- ja GEO-tarkastusta. Se on joko tehty ennen tarkastuksen käyttöönottoa tai tarkastus ei onnistunut. Tarkasta sivu uudelleen.</p>';
+      panel.innerHTML = '<h2>Hakukone- ja tekoälynäkyvyys</h2><p class="empty">Tässä raportissa ei ole SEO-, GEO- ja AEO-tarkastusta. Se on joko tehty ennen tarkastuksen käyttöönottoa tai tarkastus ei onnistunut. Tarkasta sivu uudelleen.</p>';
       return;
     }
     const metric = (label, value, note = '') => `<div class="card"><p class="label">${esc(label)}</p><p class="value">${esc(value)}</p>${note ? `<p class="note">${note}</p>` : ''}</div>`;
@@ -675,23 +675,27 @@
         </li>`).join('')}</ul>`;
     };
     panel.innerHTML = `
-      <h2>Hakukone- ja tekoälynäkyvyys (SEO ja GEO)</h2>
+      <h2>Hakukone- ja tekoälynäkyvyys (SEO, GEO ja AEO)</h2>
       <p><strong>SEO</strong> (hakukoneoptimointi) tarkoittaa sitä, että sivu löytyy Googlen ja Bingin maksuttomista hakutuloksista.
         <strong>GEO</strong> (Generative Engine Optimization) tarkoittaa näkyvyyttä tekoälyjen vastauksissa, kuten ChatGPT:ssä, Geminissä, Perplexityssä, Claudessa ja Copilotissa.
-        Samasta asiasta puhutaan myös nimillä <strong>AEO</strong> (Answer Engine Optimization, esim. pääsy Googlen AI Overview -vastauksen lähteeksi), <strong>LLMO</strong> (Large Language Model Optimization), AIO, AI SEO ja tekoälynäkyvyys.
+        <strong>AEO</strong> (Answer Engine Optimization) keskittyy siihen, että sivulta löytyy suora, lainattava vastaus esimerkiksi Googlen AI Overview -vastaukseen. Samasta kokonaisuudesta puhutaan myös nimillä <strong>LLMO</strong> (Large Language Model Optimization), AIO ja AI SEO.
         SEO on GEO:n pohja: verkkohakua käyttävä tekoäly hakee lähteensä kysymyshetkellä, joten sivun pitää löytyä, indeksoitua ja olla luettavissa.</p>
       <div class="metrics">
         ${metric('Kokonaispisteet', `${seo.score} / 100`, badge(lvl(seo.score), seo.grade))}
         ${seo.seoScore != null ? metric('Hakukoneoptimointi (SEO)', `${seo.seoScore} / 100`, badge(lvl(seo.seoScore), seo.seoScore >= 75 ? 'Hyvä pohja' : 'Parannettavaa')) : ''}
         ${seo.geoScore != null ? metric('Tekoälynäkyvyys (GEO)', `${seo.geoScore} / 100`, badge(lvl(seo.geoScore), seo.geoScore >= 75 ? 'Hyvä pohja' : 'Parannettavaa')) : ''}
+        ${seo.aeoScore != null ? metric('Vastauskoneet (AEO)', `${seo.aeoScore} / 100`, badge(lvl(seo.aeoScore), seo.aeoScore >= 75 ? 'Hyvä pohja' : 'Parannettavaa')) : ''}
         ${metric('Tarkistuksia', String(seo.checks.length), `${seo.counts.bad} korjattavaa, ${seo.counts.warn} parannettavaa, ${seo.counts.ok} kunnossa`)}
       </div>
       <h3>Hakukoneoptimointi (SEO)</h3>
       <p>Sivun tekniset ja sisällölliset perusasiat: otsikot, kuvaukset, rakenne, indeksointi ja linkit.</p>
       ${list('seo')}
-      <h3>Tekoälynäkyvyys (GEO, AEO, LLMO)</h3>
-      <p>Pääseekö tekoäly lukemaan sivua, ja onko sisältö helppo lainata vastaukseen.</p>
+      <h3>Tekoälynäkyvyys (GEO, LLMO)</h3>
+      <p>Pääseekö tekoäly lukemaan sivua, ja onko sivulla tunnistettava yritys ja luotettavat perustiedot.</p>
       ${list('geo')}
+      ${seo.checks.some((c) => c.group === 'aeo') ? `<h3>Vastauskoneet (AEO)</h3>
+      <p>Saako sivun tekstiä lainata, ja onko vastaus kirjoitettu niin, että Googlen AI Overview, ChatGPT tai Perplexity voi poimia sen sellaisenaan.</p>
+      ${list('aeo')}` : ''}
       <section class="seo-note" aria-labelledby="seo-limits">
         <h3 id="seo-limits">Mitä automaattinen tarkastus ei näe</h3>
         <ul>
@@ -700,6 +704,7 @@
           <li><strong>Hakusanat ja hakutarkoitus.</strong> Selvitä Search Consolesta, millä sanoilla sivulle tullaan, ja tee yksi sivu kutakin hakutarkoitusta kohden. Nopeimmat voitot ovat sijoilla 5–15.</li>
           <li><strong>Palomuuri ja CDN.</strong> Cloudflare tai palomuuri voi estää tekoälyrobotit, vaikka robots.txt sallisi ne. Tarkista asetukset palvelusta.</li>
           <li><strong>Nopeus.</strong> Core Web Vitals -tavoitteet ovat LCP enintään 2,5 s, INP enintään 200 ms ja CLS enintään 0,1. Mittaa ne PageSpeed Insightsilla.</li>
+          <li><strong>Väitteiden lähteet.</strong> Tekoäly suosii sivuja, joiden luvut ja väitteet on perusteltu: omat mittaukset, asiakastapaukset ja linkit alkuperäisiin lähteisiin. Tarkista käsin, että jokaisella numerolla ja lupauksella on peruste.</li>
           <li><strong>Seuranta.</strong> Ota käyttöön Bing Webmaster Tools (AI Performance -raportti ja IndexNow) ja tee GA4:ään oma kanavaryhmä tekoälyliikenteelle (chatgpt.com, perplexity.ai, gemini.google.com, copilot.microsoft.com).</li>
         </ul>
       </section>
