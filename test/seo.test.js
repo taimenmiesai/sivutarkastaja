@@ -45,6 +45,8 @@ const baseDom = {
   images: { total: 2, missingAlt: 0, decorative: 1, missingSamples: [] },
   links: { internal: 12, external: 2, generic: 0, emptyText: 0, genericSamples: [] },
   schemaTypes: ['LocalBusiness'], sameAs: 2, words: 600, hasTel: true, hasEmail: true, author: 'Matti', dated: true,
+  invalidJsonLd: 0, intro: { words: 45, text: 'Järjestämme perhokalastuskursseja Helsingissä.' },
+  questionAnswers: [{ q: 'Paljonko kurssi maksaa?', words: 30 }], lists: 2, tables: 1, nosnippetWords: 0,
 };
 const words = (n) => Array.from({ length: n }, (_, i) => 'sana' + i).join(' ');
 
@@ -58,8 +60,34 @@ test('hyvä sivu saa täydet pisteet', () => {
   assert.equal(r.score, 100);
   for (const c of r.checks) {
     assert.ok(c.label && c.result && c.found && c.why, c.id);
-    assert.ok(['seo', 'geo'].includes(c.group));
+    assert.ok(['seo', 'geo', 'aeo'].includes(c.group));
   }
+  assert.equal(r.aeoScore, 100);
+  for (const id of ['snippet', 'answer-first', 'questions', 'structure']) assert.ok(r.checks.some((c) => c.id === id && c.group === 'aeo'), id);
+});
+
+test('AEO: snippet-rajaukset, puuttuva johdanto ja vastaamattomat kysymykset', () => {
+  const run = (dom, headers = {}) => Object.fromEntries(evaluateSeo({
+    dom: { ...baseDom, ...dom }, url: 'https://esimerkki.fi/kurssit', rawHtml: `<p>${words(600)}</p>`, headers, robots: { status: 404 },
+  }).checks.map((c) => [c.id, c]));
+  assert.equal(run({ robots: 'index, nosnippet' }).snippet.status, 'bad');
+  assert.equal(run({}, { 'x-robots-tag': 'max-snippet:0' }).snippet.status, 'bad');
+  assert.equal(run({ googlebot: 'max-snippet:20' }).snippet.status, 'warn');
+  assert.equal(run({ nosnippetWords: 400 }).snippet.status, 'warn');
+  assert.equal(run({ robots: 'max-snippet:-1' }).snippet.status, 'ok');
+  assert.equal(run({ intro: null })['answer-first'].status, 'warn');
+  assert.equal(run({ intro: { words: 140, text: 'x' } })['answer-first'].status, 'warn');
+  const q = run({ questionAnswers: [{ q: 'Paljonko kurssi maksaa?', words: 0 }] }).questions;
+  assert.equal(q.status, 'warn');
+  assert.match(q.found, /Ilman tekstikappaletta/);
+  assert.equal(run({ lists: 0, tables: 0 }).structure.status, 'warn');
+  const schema = run({ invalidJsonLd: 1 }).schema;
+  assert.equal(schema.status, 'warn');
+  assert.match(schema.result, /virheellinen JSON-LD/);
+  // Vanhat raportit ilman uusia kenttiä eivät kaadu.
+  const old = run({ intro: undefined, questionAnswers: undefined, lists: undefined });
+  assert.equal(old['answer-first'], undefined);
+  assert.equal(old.questions.status, 'ok');
 });
 
 test('heikko sivu: noindex, JS-sisältö ja estetyt tekoälyrobotit', () => {
@@ -133,4 +161,32 @@ test('selaimessa rakentuva sivu ja robots.txt tunnistetaan', async (t) => {
   assert.match(st['ai-bots'].found, /Claude-SearchBot/);
   assert.equal(st.sitemap.status, 'ok');
   assert.equal(st.h1.status, 'ok');
+});
+
+test('AEO-tiedot kerätään selaimessa', async (t) => {
+  const para = (n) => Array.from({ length: n }, (_, i) => 'sana' + i).join(' ');
+  const html = `<!doctype html><html lang="fi"><head><title>Perhokalastuskurssit Helsingissä aloittelijoille</title>
+<script type="application/ld+json">{"@type": "Organization",}</script></head><body>
+<header><nav><ul><li><a href="/a">A</a></li><li><a href="/b">B</a></li><li><a href="/c">C</a></li></ul></nav></header>
+<main><h1>Perhokalastuskurssit</h1><div class="hero"><p>Järjestämme perhokalastuskursseja Helsingissä aloittelijoille ja kokeneille koko kesän ajan.</p></div>
+<h2>Paljonko kurssi maksaa?</h2><p>Kurssi maksaa 120 euroa ja sisältää välineet sekä opetuksen.</p>
+<h2>Mitä mukaan?</h2><h2>Ohjelma</h2><ol><li>Heittotekniikka</li><li>Perhot</li><li>Kalastus</li></ol>
+<table><tr><th>Kurssi</th><th>Hinta</th></tr><tr><td>Perus</td><td>120 €</td></tr></table>
+<p data-nosnippet>${para(300)}</p></main></body></html>`;
+  const server = http.createServer((req, res) => {
+    res.writeHead(req.url === '/' ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(req.url === '/' ? html : '');
+  });
+  const port = await listen(server);
+  t.after(async () => { server.close(); await closeBrowser(); });
+  const r = await analyzeUrl(`http://127.0.0.1:${port}/`, { allowPrivate: true });
+  const st = Object.fromEntries(r.seo.checks.map((c) => [c.id, c]));
+  assert.equal(st['answer-first'].status, 'ok');
+  assert.match(st['answer-first'].found, /Järjestämme perhokalastuskursseja/);
+  assert.equal(st.questions.status, 'ok', st.questions.found);
+  assert.match(st.questions.found, /Ilman tekstikappaletta: ”Mitä mukaan\?”/);
+  assert.match(st.structure.found, /1 vähintään kolmen kohdan listaa ja 1 taulukkoa/);
+  assert.equal(st.snippet.status, 'warn', st.snippet.found);
+  assert.match(st.schema.result, /virheellinen JSON-LD/);
+  assert.equal(typeof r.seo.aeoScore, 'number');
 });
