@@ -26,43 +26,39 @@
 
   <a class="skip" href="#main">Siirry sisältöön</a>
 
-  <header class="site-header">
-    <div class="wrap">
-      <div class="brand-row">
-        <h1>Sivutarkastaja</h1>
-        <nav class="site-nav" aria-label="Päävalikko">
-          <a href="./" id="nav-check" aria-current="page">Tarkasta sivu</a>
-          <a href="#arkisto" id="nav-archive">Tarkastusarkisto</a>
-          <button type="button" id="logout" class="nav-button" hidden>Kirjaudu ulos</button>
-        </nav>
-      </div>
-      <p class="lead">Tarkasta, ovatko verkkosivun värit riittävän kontrastisia, miltä sivu näyttää värisokealle ja kuinka helppoa sen tekstiä on lukea. Lisäksi näet, löytyykö sivu hakukoneista ja tekoälyjen vastauksista (SEO, GEO ja AEO).</p>
-      <p class="wake-note"><strong>Huom.</strong> Palvelu nukahtaa, kun sitä ei ole käytetty vähään aikaan. Herääminen kestää noin minuutin, ja sen aikana näytöllä näkyy musta ruutu, jossa on valkoista tekstiä. Sivu ei ole rikki, vaan aukeaa itsestään, kun palvelu on käynnissä. Myös ensimmäinen tarkastus tai arkiston haku voi heräämisen jälkeen kestää tavallista pidempään.</p>
-    </div>
+  <header class="top">
+    <a class="brandlink" href="./">Sivutarkastaja</a>
+    <nav class="mainnav" aria-label="Päävalikko">
+      <ul id="navlist">
+        <li><a href="./" id="nav-check" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l4.5 4.5"/></svg>Tarkasta sivu</a></li>
+        <li><a href="#arkisto" id="nav-archive"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v5H4zM5.5 9v11h13V9M10 13h4"/></svg>Tarkastusarkisto</a></li>
+      </ul>
+    </nav>
+    <button type="button" id="logout" class="asetuslinkki" hidden>Kirjaudu ulos</button>
   </header>
 
   <main id="main" class="wrap">
-    <section id="login" class="login" aria-labelledby="login-title" hidden>
-      <h2 id="login-title" tabindex="-1">Kirjaudu sisään</h2>
+    <section id="login" aria-labelledby="login-title" hidden>
+      <h1 id="login-title" tabindex="-1">Kirjaudu sisään</h1>
       <p>Sivutarkastajan käyttö on suojattu salasanalla. Jaetut raporttilinkit aukeavat ilman salasanaa.</p>
       <form id="login-form" class="check-form" novalidate>
         <label for="password">Salasana</label>
         <div class="row">
           <input id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="login-error">
-          <button type="submit" id="login-submit">Kirjaudu</button>
+          <button type="submit" class="nappi" id="login-submit">Kirjaudu</button>
         </div>
         <p id="login-error" class="error" role="alert" hidden></p>
       </form>
     </section>
 
-    <section id="archive" class="archive" aria-labelledby="archive-title" hidden>
-      <h2 id="archive-title">Tarkastusarkisto</h2>
+    <section id="archive" aria-labelledby="archive-title" hidden>
+      <h1 id="archive-title">Tarkastusarkisto</h1>
       <p>Täällä ovat kaikki tehdyt tarkastukset. Saman sivun tarkastukset kootaan yhteen, joten näet, miten sivu on kehittynyt.</p>
-      <form id="archive-form" class="archive-search" role="search">
+      <form id="archive-form" class="check-form" role="search">
         <label for="archive-q">Hae osoitteella tai sivun nimellä</label>
         <div class="row">
           <input id="archive-q" type="search" placeholder="esim. yle.fi">
-          <button type="submit">Hae</button>
+          <button type="submit" class="nappi">Hae</button>
         </div>
       </form>
       <p id="archive-status" class="meta" role="status" aria-live="polite"></p>
@@ -70,19 +66,24 @@
     </section>
 
     <div id="check-view">
+    <div class="sivun-alku">
+      <h1>Tarkasta verkkosivu</h1>
+      <p class="lead">Tarkasta, ovatko verkkosivun värit riittävän kontrastisia, miltä sivu näyttää värisokealle ja kuinka helppoa sen tekstiä on lukea. Lisäksi näet, löytyykö sivu hakukoneista ja tekoälyjen vastauksista (SEO, GEO ja AEO).</p>
+    </div>
     <form id="check-form" class="check-form" novalidate>
       <label for="url">Lisää tähän tarkastettavan sivun osoite</label>
       <div class="row">
         <input id="url" name="url" type="url" inputmode="url" autocomplete="url" required
                placeholder="esim. https://www.esimerkki.fi" aria-describedby="url-error">
-        <button type="submit" id="submit">Tarkasta sivu</button>
+        <button type="submit" class="nappi" id="submit">Tarkasta sivu</button>
       </div>
       <p id="url-error" class="error" role="alert" hidden></p>
-      <p class="hint" id="examples">Kirjoita osoite muodossa <span class="nowrap">esimerkki.fi</span> tai <span class="nowrap">https://esimerkki.fi/sivu</span>. Kokeile esimerkiksi:
-        <button type="button" class="chip" data-url="https://www.suomi.fi/">suomi.fi</button>
-        <button type="button" class="chip" data-url="https://yle.fi/">yle.fi</button>
-        <button type="button" class="chip" data-url="https://www.w3.org/WAI/">w3.org/WAI</button>
-      </p>
+      <p class="hint" id="examples">Kirjoita osoite muodossa esimerkki.fi tai https://esimerkki.fi/sivu. Kokeile esimerkiksi:</p>
+      <div class="chips">
+        <button type="button" class="chip nappi toissijainen" data-url="https://www.suomi.fi/">suomi.fi</button>
+        <button type="button" class="chip nappi toissijainen" data-url="https://yle.fi/">yle.fi</button>
+        <button type="button" class="chip nappi toissijainen" data-url="https://www.w3.org/WAI/">w3.org/WAI</button>
+      </div>
     </form>
 
     <div id="status" class="status" role="status" aria-live="polite" hidden>
@@ -90,46 +91,44 @@
       <span>Haetaan ja tarkastetaan sivua. Tämä kestää yleensä 5–20 sekuntia.</span>
     </div>
 
+    <p class="card wake-note"><strong>Huom.</strong> Palvelu nukahtaa, kun sitä ei ole käytetty vähään aikaan. Herääminen kestää noin minuutin, ja sen aikana näytöllä näkyy musta ruutu, jossa on valkoista tekstiä. Sivu ei ole rikki, vaan aukeaa itsestään, kun palvelu on käynnissä. Myös ensimmäinen tarkastus tai arkiston haku voi heräämisen jälkeen kestää tavallista pidempään.</p>
+
     <div id="report" hidden>
       <section class="summary" aria-labelledby="summary-title">
-        <div class="summary-head">
+        <div class="sivupaa">
           <div>
             <h2 id="summary-title">Yhteenveto</h2>
             <p class="meta" id="report-meta"></p>
           </div>
           <div class="toolbar">
-            <button type="button" class="secondary" id="copy-link">Jaa raportti linkillä</button>
-            <button type="button" class="secondary" id="print-report">Tulosta tai tallenna PDF</button>
+            <button type="button" class="nappi toissijainen" id="copy-link">Jaa raportti linkillä</button>
+            <button type="button" class="nappi toissijainen" id="print-report">Tulosta tai tallenna PDF</button>
             <span class="toolbar-msg" id="toolbar-msg" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="score" id="score"></div>
+        <div class="card score" id="score"></div>
         <div id="comparison"></div>
         <div class="cards" id="summary-cards"></div>
       </section>
 
-      <nav class="tabs" role="tablist" aria-label="Raportin osiot">
+      <div class="tabs" role="tablist" aria-label="Raportin osiot">
         <button role="tab" id="tab-contrast" aria-controls="panel-contrast" aria-selected="true">Kontrastit</button>
         <button role="tab" id="tab-colorblind" aria-controls="panel-colorblind" aria-selected="false" tabindex="-1">Värisokeus</button>
         <button role="tab" id="tab-readability" aria-controls="panel-readability" aria-selected="false" tabindex="-1">Selkolukuisuus</button>
         <button role="tab" id="tab-seo" aria-controls="panel-seo" aria-selected="false" tabindex="-1">SEO, GEO ja AEO</button>
-      </nav>
+      </div>
 
       <section role="tabpanel" id="panel-contrast" aria-labelledby="tab-contrast" class="panel"></section>
       <section role="tabpanel" id="panel-colorblind" aria-labelledby="tab-colorblind" class="panel" hidden></section>
       <section role="tabpanel" id="panel-readability" aria-labelledby="tab-readability" class="panel" hidden></section>
       <section role="tabpanel" id="panel-seo" aria-labelledby="tab-seo" class="panel" hidden></section>
 
-      <section id="site-history" class="site-history" aria-labelledby="history-title" hidden></section>
+      <section id="site-history" aria-labelledby="history-title" hidden></section>
     </div>
     </div>
-  </main>
 
-  <footer class="site-footer">
-    <div class="wrap">
-      <p>Automaattinen tarkastus löytää yleisimmät ongelmat, mutta ei korvaa ihmisen tekemää arviota. Kontrastit arvioidaan WCAG 2.2 -ohjeiston kohtien 1.4.3 ja 1.4.6 mukaan.</p>
-    </div>
-  </footer>
+    <footer><p>Automaattinen tarkastus löytää yleisimmät ongelmat, mutta ei korvaa ihmisen tekemää arviota. Kontrastit arvioidaan WCAG 2.2 -ohjeiston kohtien 1.4.3 ja 1.4.6 mukaan.</p></footer>
+  </main>
 
   <script src="app.js"></script>
 </body>
