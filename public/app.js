@@ -250,6 +250,7 @@
         : `<div class="table-wrap"><table>
             <thead><tr><th scope="col">Sivu</th><th scope="col">Viimeisin arvosana</th><th scope="col">Tarkastuksia</th><th scope="col">Viimeksi tarkastettu</th></tr></thead>
             <tbody>${data.sites.map(archiveRow).join('')}</tbody></table></div>`;
+      labelTables(archiveList);
     } catch (err) {
       archiveStatus.textContent = '';
       archiveList.innerHTML = `<p class="error">${esc(err.message)}</p>`;
@@ -268,6 +269,24 @@
       <td>${s.count}</td>
       <td>${esc(new Date(s.checkedAt).toLocaleString('fi-FI'))}</td>
     </tr>`;
+  }
+
+  // Puhelimessa taulukon rivit näytetään kortteina: solu saa sarakkeensa nimen data-label-attribuuttiin.
+  // Roolit säilyttävät taulukon ruudunlukijalle, vaikka CSS muuttaa sen display-arvoja.
+  function labelTables(root) {
+    for (const table of root.querySelectorAll('.table-wrap table')) {
+      const heads = [...table.querySelectorAll('thead th')];
+      table.setAttribute('role', 'table');
+      for (const el of table.querySelectorAll('thead, tbody')) el.setAttribute('role', 'rowgroup');
+      for (const el of table.querySelectorAll('tr')) el.setAttribute('role', 'row');
+      for (const el of heads) el.setAttribute('role', 'columnheader');
+      for (const row of table.querySelectorAll('tbody tr')) {
+        [...row.cells].forEach((cell, i) => {
+          cell.setAttribute('role', 'cell');
+          if (!row.classList.contains('detail-row')) cell.dataset.label = heads[i].textContent;
+        });
+      }
+    }
   }
 
   // Arkiston ja historian linkit avataan ilman sivun uudelleenlatausta.
@@ -322,7 +341,7 @@
 
   // Lisätietoa-osio: mitä havaittiin, miksi se kannattaa korjata ja mihin ohjeeseen se perustuu.
   function more(found, why) {
-    return `<details class="more"><summary>Lisätietoa ja perustelut</summary>
+    return `<details class="avattava"><summary>Lisätietoa ja perustelut</summary>
       <p><strong>Mitä havaittiin:</strong> ${found}</p>
       <p><strong>Miksi tämä kannattaa korjata:</strong> ${why}</p>
     </details>`;
@@ -409,10 +428,10 @@
     const pairList = (list) => list.map((p) =>
       `<li>${swatch(p.fg, p.bg)} <span class="hexes" style="display:inline">${esc(p.fg)} / ${esc(p.bg)}, ${fmt(p.ratio)}:1</span>${p.sample ? ` <span class="meta">”${esc(p.sample)}”</span>` : ''}</li>`).join('');
     const verdict = cmp.score > 0 ? 'Sivu on parantunut.' : cmp.score < 0 ? 'Sivu on heikentynyt.' : 'Kokonaisarvosana ei muuttunut.';
-    el.innerHTML = `<section class="comparison" aria-labelledby="cmp-title">
+    el.innerHTML = `<section class="card comparison" aria-labelledby="cmp-title">
       <h3 id="cmp-title">Muutos edelliseen tarkastukseen</h3>
       <p>${verdict} Vertailukohtana on <a href="?id=${encodeURIComponent(cmp.previousId)}" class="open-check" data-id="${esc(cmp.previousId)}">tarkastus ${esc(when)}</a>.</p>
-      <ul class="cmp-grid">
+      <ul class="rivilista">
         <li><span>Kokonaisarvosana</span>${change(cmp.score, 'up')}</li>
         ${cmp.parts.map((p) => `<li><span>${esc(p.label)}</span>${change(p.delta, 'up')}</li>`).join('')}
         <li><span>Kontrastiltaan heikkoja tekstejä</span>${change(cmp.failingElements, 'down')}</li>
@@ -447,10 +466,11 @@
           <td>${h.summary.lix == null ? '–' : fmt(h.summary.lix, 0)}</td>
           <td>${h.summary.seoScore == null ? '–' : h.summary.seoScore}</td>
         </tr>`).join('')}</tbody></table></div>`;
+    labelTables(el);
   }
 
   function renderScore(o) {
-    const color = o.score >= 75 ? 'var(--ok)' : o.score >= 50 ? 'var(--warn)' : 'var(--bad)';
+    const color = o.score >= 75 ? 'var(--good)' : o.score >= 50 ? 'var(--warn)' : 'var(--bad)';
     document.getElementById('score').innerHTML = `
       <div class="score-ring" style="--p:${o.score};--c:${color}" role="img" aria-label="Kokonaisarvosana ${o.score} / 100, ${esc(o.grade)}">
         <div><div><strong>${o.score}</strong><span>/ 100</span></div></div>
@@ -463,8 +483,8 @@
       </div>`;
   }
 
-  function card(label, value, note) {
-    return `<div class="card"><p class="label">${esc(label)}</p><p class="value">${esc(value)}</p><p class="note">${note}</p></div>`;
+  function card(label, value, note = '') {
+    return `<div class="card"><p class="kpi">${esc(value)}</p><p class="meta">${esc(label)}</p>${note ? `<p class="note">${note}</p>` : ''}</div>`;
   }
 
   function swatch(fg, bg, label = 'Aa') {
@@ -481,7 +501,7 @@
       <p>Jokainen näkyvä teksti on ryhmitelty teksti- ja taustavärin mukaan. Tavallisen tekstin pitää yltää vähintään suhteeseen 4,5:1 ja suuren tekstin (vähintään 24 px tai lihavoitu 18,66 px) suhteeseen 3:1 (WCAG AA). AAA-taso vaatii 7:1 ja 4,5:1.</p>
       <div class="filter-bar">
         <label><input type="checkbox" id="only-failing" checked> Näytä vain AA-tason alittavat</label>
-        <span class="meta" style="margin:0">Tarkastettu ${c.totalElements} tekstielementtiä, ${c.pairs.length} väriparia.</span>
+        <span class="meta">Tarkastettu ${c.totalElements} tekstielementtiä, ${c.pairs.length} väriparia.</span>
       </div>
       <div id="contrast-table"></div>
       ${renderOverlay(c, r)}`;
@@ -491,9 +511,10 @@
       document.getElementById('contrast-table').innerHTML = rows.length === 0
         ? `<p class="empty">${only ? 'Yksikään väripari ei alita AA-tasoa. Hienoa!' : 'Sivulta ei löytynyt tekstiä.'}</p>`
         : `<div class="table-wrap"><table>
-            <caption class="sr-only" style="position:absolute;left:-9999px">Väriparit kontrastin mukaan</caption>
+            <caption class="piilo">Väriparit kontrastin mukaan</caption>
             <thead><tr><th scope="col">Väri</th><th scope="col">Kontrasti</th><th scope="col">Taso</th><th scope="col">Tekstejä</th><th scope="col">Esimerkki</th></tr></thead>
             <tbody>${rows.map(contrastRow).join('')}</tbody></table></div>`;
+      labelTables(panel);
     };
     document.getElementById('only-failing').addEventListener('change', draw);
     draw();
@@ -544,7 +565,7 @@
     return `<div class="overlay-wrap">
       <h3>Ongelmakohdat sivulla</h3>
       <p>Punaisella merkityt tekstit eivät läpäise AA-tasoa. Numero viittaa yllä olevan taulukon riviin.${hidden ? ` ${hidden} kohtaa on kuvakaappauksen alapuolella, eikä niitä näytetä kuvassa.` : ''}</p>
-      <div class="overlay-shot" tabindex="0" aria-label="Kuvakaappaus sivusta, ongelmakohdat merkitty. Vieritettävä.">
+      <div class="overlay-shot" role="group" tabindex="0" aria-label="Kuvakaappaus sivusta, ongelmakohdat merkitty. Vieritettävä.">
         <div class="overlay-inner"><img src="${r.screenshot}" alt="">${boxes.join('')}</div>
       </div>
     </div>`;
@@ -568,7 +589,7 @@
       const note = !info ? '' : info.affected.length === 0 ? badge('ok', 'Ei heikkeneviä pareja') : badge('warn', `${info.affected.length} paria heikkenee`);
       return `<figure>
         <figcaption><span>${esc(label)}</span>${note}</figcaption>
-        <div class="shot" tabindex="0" aria-label="${esc(label)}: kuvakaappaus sivusta, vieritettävä"><img src="${r.screenshot}" alt="" style="filter:${filter || 'none'}"></div>
+        <div class="shot" role="group" tabindex="0" aria-label="${esc(label)}: kuvakaappaus sivusta, vieritettävä"><img src="${r.screenshot}" alt="" style="filter:${filter || 'none'}"></div>
       </figure>`;
     }).join('');
 
@@ -607,6 +628,7 @@
       <div class="sim-grid">${figures}</div>
       ${lists || '<p class="empty" style="margin-top:20px">Yksikään väripari ei heikkene simulaatioissa vaatimuksen alle.</p>'}
       ${linkSection}`;
+    labelTables(panel);
   }
 
   const CB_WHO = {
@@ -630,16 +652,15 @@
       return;
     }
     const langName = { fi: 'suomi', en: 'englanti' }[rd.lang] || rd.lang;
-    const metric = (label, value, note = '') => `<div class="card"><p class="label">${esc(label)}</p><p class="value">${esc(value)}</p>${note ? `<p class="note">${note}</p>` : ''}</div>`;
     const metrics = [
-      metric('LIX-luku', fmt(rd.lix, 0), esc(rd.lixLevel)),
-      metric('Sanoja lauseessa keskimäärin', fmt(rd.avgSentenceLength, 1)),
-      metric('Merkkejä sanassa keskimäärin', fmt(rd.avgWordLength, 1)),
-      metric('Pitkiä sanoja (yli 6 merkkiä)', `${fmt(rd.longWordShare, 1)} %`),
-      metric(`Pitkiä lauseita (yli ${rd.longSentenceLimit} sanaa)`, `${fmt(rd.longSentenceShare, 1)} %`),
+      card('LIX-luku', fmt(rd.lix, 0), esc(rd.lixLevel)),
+      card('Sanoja lauseessa keskimäärin', fmt(rd.avgSentenceLength, 1)),
+      card('Merkkejä sanassa keskimäärin', fmt(rd.avgWordLength, 1)),
+      card('Pitkiä sanoja (yli 6 merkkiä)', `${fmt(rd.longWordShare, 1)} %`),
+      card(`Pitkiä lauseita (yli ${rd.longSentenceLimit} sanaa)`, `${fmt(rd.longSentenceShare, 1)} %`),
     ];
     if (rd.fleschReadingEase != null) {
-      metrics.push(metric('Flesch Reading Ease', fmt(rd.fleschReadingEase, 0), 'Yli 60 on helppolukuista.'));
+      metrics.push(card('Flesch Reading Ease', fmt(rd.fleschReadingEase, 0), 'Yli 60 on helppolukuista.'));
     }
 
     panel.innerHTML = `
@@ -647,7 +668,7 @@
       <p>Analysoitu ${rd.wordCount} sanaa ja ${rd.sentenceCount} lausetta. Kieli: ${esc(langName)}.
         LIX-luku lasketaan lauseiden keskipituudesta ja pitkien sanojen osuudesta. Alle 40 on helppoa, yli 50 vaikeaa luettavaa.</p>
       ${rd.note ? `<p class="meta">${esc(rd.note)}</p>` : ''}
-      <div class="metrics">${metrics.join('')}</div>
+      <div class="cards">${metrics.join('')}</div>
       ${rd.advice.length ? `<h3>Parannusehdotukset</h3><ul class="advice">${rd.advice.map((a) => `<li>${esc(a.text)}${more(esc(a.found), esc(a.why))}</li>`).join('')}</ul>` : '<h3>Parannusehdotukset</h3><p>Teksti on selkeää. Ei erityisiä huomioita.</p>'}
       ${rd.longestSentences.length ? `<h3>Pisimmät lauseet</h3><ol class="sentences">${rd.longestSentences.map((s) => `<li><strong>${s.words} sanaa:</strong> ${esc(s.text)}</li>`).join('')}</ol>` : ''}
       ${rd.veryLongWords.length ? `<h3>Hyvin pitkät sanat (vähintään ${rd.veryLongWordLimit} merkkiä)</h3><ul class="words">${rd.veryLongWords.map((w) => `<li>${esc(w.word)}${w.count > 1 ? ` (${w.count})` : ''}</li>`).join('')}</ul>` : ''}`;
@@ -660,12 +681,11 @@
       panel.innerHTML = '<h2>Hakukone- ja tekoälynäkyvyys</h2><p class="empty">Tässä raportissa ei ole SEO-, GEO- ja AEO-tarkastusta. Se on joko tehty ennen tarkastuksen käyttöönottoa tai tarkastus ei onnistunut. Tarkasta sivu uudelleen.</p>';
       return;
     }
-    const metric = (label, value, note = '') => `<div class="card"><p class="label">${esc(label)}</p><p class="value">${esc(value)}</p>${note ? `<p class="note">${note}</p>` : ''}</div>`;
     const lvl = (n) => (n >= 75 ? 'ok' : n >= 50 ? 'warn' : 'bad');
     const list = (group) => {
       const items = seo.checks.filter((c) => c.group === group);
       return `<ul class="seo-checks">${items.map((c) => `
-        <li class="seo-check ${c.status}">
+        <li class="card seo-check">
           <p class="seo-head">${badge(c.status, SEO_STATUS[c.status])} <strong>${esc(c.label)}</strong></p>
           <p class="seo-result">${esc(c.result)}</p>
           ${c.fix ? `<p class="seo-fix"><strong>Korjausehdotus:</strong> ${esc(c.fix)}</p>` : ''}
@@ -678,12 +698,12 @@
         <strong>GEO</strong> (Generative Engine Optimization) tarkoittaa näkyvyyttä tekoälyjen vastauksissa, kuten ChatGPT:ssä, Geminissä, Perplexityssä, Claudessa ja Copilotissa.
         <strong>AEO</strong> (Answer Engine Optimization) keskittyy siihen, että sivulta löytyy suora, lainattava vastaus esimerkiksi Googlen AI Overview -vastaukseen. Samasta kokonaisuudesta puhutaan myös nimillä <strong>LLMO</strong> (Large Language Model Optimization), AIO ja AI SEO.
         SEO on GEO:n pohja: verkkohakua käyttävä tekoäly hakee lähteensä kysymyshetkellä, joten sivun pitää löytyä, indeksoitua ja olla luettavissa.</p>
-      <div class="metrics">
-        ${metric('Kokonaispisteet', `${seo.score} / 100`, badge(lvl(seo.score), seo.grade))}
-        ${seo.seoScore != null ? metric('Hakukoneoptimointi (SEO)', `${seo.seoScore} / 100`, badge(lvl(seo.seoScore), seo.seoScore >= 75 ? 'Hyvä pohja' : 'Parannettavaa')) : ''}
-        ${seo.geoScore != null ? metric('Tekoälynäkyvyys (GEO)', `${seo.geoScore} / 100`, badge(lvl(seo.geoScore), seo.geoScore >= 75 ? 'Hyvä pohja' : 'Parannettavaa')) : ''}
-        ${seo.aeoScore != null ? metric('Vastauskoneet (AEO)', `${seo.aeoScore} / 100`, badge(lvl(seo.aeoScore), seo.aeoScore >= 75 ? 'Hyvä pohja' : 'Parannettavaa')) : ''}
-        ${metric('Tarkistuksia', String(seo.checks.length), `${seo.counts.bad} korjattavaa, ${seo.counts.warn} parannettavaa, ${seo.counts.ok} kunnossa`)}
+      <div class="cards">
+        ${card('Kokonaispisteet', `${seo.score} / 100`, badge(lvl(seo.score), seo.grade))}
+        ${seo.seoScore != null ? card('Hakukoneoptimointi (SEO)', `${seo.seoScore} / 100`, badge(lvl(seo.seoScore), seo.seoScore >= 75 ? 'Hyvä pohja' : 'Parannettavaa')) : ''}
+        ${seo.geoScore != null ? card('Tekoälynäkyvyys (GEO)', `${seo.geoScore} / 100`, badge(lvl(seo.geoScore), seo.geoScore >= 75 ? 'Hyvä pohja' : 'Parannettavaa')) : ''}
+        ${seo.aeoScore != null ? card('Vastauskoneet (AEO)', `${seo.aeoScore} / 100`, badge(lvl(seo.aeoScore), seo.aeoScore >= 75 ? 'Hyvä pohja' : 'Parannettavaa')) : ''}
+        ${card('Tarkistuksia', String(seo.checks.length), `${seo.counts.bad} korjattavaa, ${seo.counts.warn} parannettavaa, ${seo.counts.ok} kunnossa`)}
       </div>
       <h3>Hakukoneoptimointi (SEO)</h3>
       <p>Sivun tekniset ja sisällölliset perusasiat: otsikot, kuvaukset, rakenne, indeksointi ja linkit.</p>
@@ -694,7 +714,7 @@
       ${seo.checks.some((c) => c.group === 'aeo') ? `<h3>Vastauskoneet (AEO)</h3>
       <p>Saako sivun tekstiä lainata, ja onko vastaus kirjoitettu niin, että Googlen AI Overview, ChatGPT tai Perplexity voi poimia sen sellaisenaan.</p>
       ${list('aeo')}` : ''}
-      <section class="seo-note" aria-labelledby="seo-limits">
+      <section class="card seo-note" aria-labelledby="seo-limits">
         <h3 id="seo-limits">Mitä automaattinen tarkastus ei näe</h3>
         <ul>
           <li><strong>Maininnat muualla.</strong> Tekoäly luottaa yritykseen, jonka useampi riippumaton lähde mainitsee: hakemistot, vertailut, arvostelut ja media. Tämä on GEO:n tärkein uusi työ, eikä sitä voi tarkastaa yhdeltä sivulta.</li>
@@ -706,7 +726,7 @@
           <li><strong>Seuranta.</strong> Ota käyttöön Bing Webmaster Tools (AI Performance -raportti ja IndexNow) ja tee GA4:ään oma kanavaryhmä tekoälyliikenteelle (chatgpt.com, perplexity.ai, gemini.google.com, copilot.microsoft.com).</li>
         </ul>
       </section>
-      <details class="more seo-myths"><summary>Yleisiä SEO- ja GEO-myyttejä</summary>
+      <details class="avattava laatikko seo-myths"><summary>Yleisiä SEO- ja GEO-myyttejä</summary>
         <ul>
           <li><strong>”Salli GPTBot, niin näyt ChatGPT:ssä.”</strong> Väärin: ChatGPT:n haku käyttää OAI-SearchBotia. GPTBot kerää koulutusdataa.</li>
           <li><strong>”llms.txt on pakollinen.”</strong> Vaikutuksesta ei ole näyttöä, mutta ei siitä haittaakaan ole.</li>
